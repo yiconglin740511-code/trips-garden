@@ -45,6 +45,22 @@ jobs:
         run: npx quartz plugin install
       - name: Build Quartz
         run: npx quartz build
+      - name: Fix map assets
+        run: |
+          set -euo pipefail
+          cd public/trips/maps
+          declare -A TITLES=(
+            ["2403-16-kansai"]="2024 關西（大阪・神戶・奈良・京都）互動地圖"
+            ["2503-spain-portugal"]="2025 西班牙・葡萄牙（＋北京故宮尾日）互動地圖"
+            ["2605-hokkaido-tohoku-japan"]="2026 北海道・東北 互動地圖"
+          )
+          for f in *; do
+            case "$f" in *.html) continue ;; esac
+            title="${TITLES[$f]:-$f}"
+            sed -i "s|<title>os.path.basename(ROUTE)</title>|<title>${title}</title>|g" "$f"
+            mv "$f" "$f.html"
+            echo "fixed: $f -> $f.html (title: ${title})"
+          done
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
